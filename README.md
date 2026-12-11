@@ -9,8 +9,7 @@ Interactive Expected Value (EV) recruitment event selection simulator built on D
 
 ```bash
 #Clone the repository
-git clone [https://github.com/arsyi4111/dblpmining.git](https://github.com/arsyi4111/dblpmining.git)
-cd dblpmining
+git clone [https://github.com/arsyi4111/dblpmining.git]
 
 #Install dependencies
 pip install -r requirements.txt
