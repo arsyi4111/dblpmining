@@ -132,65 +132,205 @@ HTML_TEMPLATE = """<!DOCTYPE html>
   <title>Next Conference Recruitment Event Simulator (2026)</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --border: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --go: #10b981;
-      --go-bg: rgba(16, 185, 129, 0.15);
-      --skip: #ef4444;
-      --skip-bg: rgba(239, 68, 68, 0.15);
+      --bg: #d0dfff;
+      --surface: #ffffff;
+      --surface-2: #f4f5f7;
+      --surface-3: #eef1f8;
+      --border: #dfe4f2;
+      --border-strong: #c9d2ea;
+      --text: #141223;
+      --muted: #5c5b73;
+      --accent: #6631fc;
+      --accent-hover: #5527d9;
+      --accent-tint: #ece8ff;
+      --go: #0f7a58;
+      --go-bg: #e3f4ee;
+      --skip: #c2413a;
+      --skip-bg: #fbe9e7;
+      --t1: #b45f16;
+      --t1-bg: #fff1e2;
+      --t2: #6631fc;
+      --t2-bg: #ece8ff;
+      --t3: #5c5b73;
+      --t3-bg: #eef0f5;
+      --radius-lg: 12px;
+      --radius-md: 10px;
+      --radius-sm: 10px;
+      --shadow: 0 1px 2px rgba(20, 18, 35, 0.06);
     }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); margin: 0; padding: 24px; }
+    * { box-sizing: border-box; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: clamp(16px, 3vw, 34px);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+    ::selection { background: rgba(102, 49, 252, 0.18); }
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #c2cce8; border-radius: 999px; border: 2px solid transparent; background-clip: content-box; }
+    ::-webkit-scrollbar-thumb:hover { background: #a9b6da; background-clip: content-box; }
     .container { max-width: 1240px; margin: 0 auto; }
-    h1 { font-size: 1.6rem; margin: 0 0 6px; }
-    .subtitle { color: var(--muted); margin: 0 0 24px; font-size: 0.95rem; }
+
+    .page-header { margin-bottom: 24px; }
+    h1 {
+      font-size: clamp(1.5rem, 2.6vw, 2.05rem);
+      line-height: 1.2; letter-spacing: -0.02em; margin: 0 0 10px;
+      color: var(--text);
+    }
+    .meta-row {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
+      color: var(--muted); font-size: 0.86rem;
+    }
+    .meta-row strong { color: var(--text); font-weight: 600; }
+    .meta-row .sep { width: 1px; height: 13px; background: var(--border-strong); }
+
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 24px; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(520px, 1fr)); gap: 20px; margin-bottom: 24px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
-    .card h2 { font-size: 0.95rem; color: var(--accent); margin: 0 0 12px; text-transform: uppercase; letter-spacing: 0.04em; }
-    .kpi { font-size: 1.55rem; font-weight: 700; margin: 4px 0; }
-    .kpi-sub { font-size: 0.84rem; color: var(--muted); line-height: 1.45; }
+
+    .card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      min-width: 0;
+      box-shadow: var(--shadow);
+      transition: border-color 0.15s ease;
+    }
+    .card:hover { border-color: var(--border-strong); }
+    .card h2 {
+      font-size: 0.8rem; color: var(--accent); margin: 0 0 12px;
+      text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700;
+    }
+    .kpi { font-size: clamp(1.5rem, 2.1vw, 1.9rem); font-weight: 700; letter-spacing: -0.01em; margin: 2px 0 6px; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 0.85rem; color: var(--muted); line-height: 1.55; }
+
     .control-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; margin-bottom: 16px; }
-    .control-group { display: flex; flex-direction: column; gap: 6px; min-width: 175px; }
+    .control-group { display: flex; flex-direction: column; gap: 7px; min-width: 175px; flex: 1 1 175px; }
     label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
     select, input[type="number"] {
-      background: #0f172a; color: var(--text); border: 1px solid var(--border);
-      border-radius: 8px; padding: 8px 10px; font-size: 0.93rem;
+      width: 100%; height: 42px;
+      background: var(--surface); color: var(--text);
+      border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+      padding: 8px 12px; font-size: 0.92rem; font-variant-numeric: tabular-nums;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
     }
+    select:hover, input[type="number"]:hover { border-color: #a9b6da; }
+    select:focus-visible, input[type="number"]:focus-visible {
+      outline: none; border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(102, 49, 252, 0.16);
+    }
+    select {
+      appearance: none; -webkit-appearance: none; cursor: pointer; padding-right: 34px;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'><path d='M1 1.5L6 6.5L11 1.5' stroke='%235c5b73' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+      background-repeat: no-repeat; background-position: right 13px center;
+    }
+    select option { background: var(--surface); color: var(--text); }
+
     .tier-banner {
-      background: rgba(56, 189, 248, 0.08);
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      border-radius: 8px;
-      padding: 10px 14px;
-      margin-bottom: 16px;
-      font-size: 0.83rem;
-      color: var(--muted);
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 14px; margin-bottom: 16px;
+      font-size: 0.82rem; color: var(--muted);
     }
-    .sim-box { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
-    .sim-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
-    .badge { padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: 0.85rem; }
-    .badge-go { background: var(--go-bg); color: var(--go); border: 1px solid var(--go); }
-    .badge-skip { background: var(--skip-bg); color: var(--skip); border: 1px solid var(--skip); }
-    .badge-tier { background: rgba(56, 189, 248, 0.15); color: var(--accent); border: 1px solid var(--accent); font-size: 0.78rem; padding: 3px 10px; border-radius: 999px; font-weight: 600; }
+    .tier-banner strong { color: var(--text); font-weight: 600; margin-right: 2px; }
+    .tier-chip {
+      display: inline-flex; align-items: center;
+      padding: 3px 9px; border-radius: 6px;
+      font-size: 0.74rem; font-weight: 600; white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .tier-1 { color: var(--t1); background: var(--t1-bg); }
+    .tier-2 { color: var(--t2); background: var(--t2-bg); }
+    .tier-3 { color: var(--t3); background: var(--t3-bg); }
+
+    .sim-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border); border-radius: var(--radius-lg);
+      padding: clamp(16px, 2vw, 20px);
+    }
+    .sim-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
+    .sim-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .sim-title { font-size: clamp(1.1rem, 1.6vw, 1.3rem); font-weight: 700; letter-spacing: -0.01em; }
+    .sim-hist { color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+    .badge {
+      display: inline-flex; align-items: center;
+      padding: 5px 12px; border-radius: 8px;
+      font-weight: 700; font-size: 0.78rem; letter-spacing: 0.02em;
+      border: 1px solid transparent; white-space: nowrap;
+    }
+    .badge-go { background: var(--go-bg); color: var(--go); border-color: #c3e7da; }
+    .badge-skip { background: var(--skip-bg); color: var(--skip); border-color: #f0cdc9; }
+    .badge-tier {
+      display: inline-flex; align-items: center;
+      padding: 3px 9px; border-radius: 6px;
+      font-size: 0.74rem; font-weight: 600;
+    }
+
     .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; }
-    .metric-item { background: var(--card); padding: 10px 12px; border-radius: 8px; }
-    .metric-label { font-size: 0.76rem; color: var(--muted); }
-    .metric-val { font-size: 1.05rem; font-weight: 700; margin-top: 2px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-    th, td { padding: 8px 8px; text-align: right; border-bottom: 1px solid var(--border); }
+    .metric-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      transition: border-color 0.15s ease;
+    }
+    .metric-item:hover { border-color: var(--border-strong); }
+    .metrics-grid .metric-item:first-child {
+      background: var(--accent-tint);
+      border-color: #d3c7ff;
+    }
+    .metric-label { font-size: 0.72rem; color: var(--muted); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+    .metric-val { font-size: 1.1rem; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+
+    .table-wrap { overflow-x: auto; margin: 0 -4px; padding: 0 4px; }
+    table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 0.86rem; font-variant-numeric: tabular-nums; }
+    th, td { padding: 10px; text-align: right; border-bottom: 1px solid var(--border); }
     th:first-child, td:first-child { text-align: left; }
-    th { color: var(--muted); font-weight: 600; }
-    tr:hover { background: rgba(56, 189, 248, 0.06); cursor: pointer; }
+    thead th {
+      position: sticky; top: 0; z-index: 1;
+      background: var(--surface-2); color: var(--muted);
+      font-weight: 700; font-size: 0.71rem; letter-spacing: 0.06em; text-transform: uppercase;
+    }
+    tbody tr { transition: background 0.12s ease; cursor: pointer; }
+    tbody tr:nth-child(even) { background: #fafbfe; }
+    tbody tr:hover { background: #f7f5ff; }
+    tbody tr:last-child td { border-bottom: none; }
+    td:first-child strong { font-weight: 600; letter-spacing: -0.01em; }
+    .status-pill {
+      font-size: 0.74rem; font-weight: 700; letter-spacing: 0.04em;
+    }
+    .status-go { color: var(--go); }
+    .status-skip { color: var(--skip); }
+
+    @media (max-width: 1080px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .grid-3 { grid-template-columns: 1fr; }
+      .control-group { flex: 1 1 100%; min-width: 100%; }
+      .metrics-grid { grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; scroll-behavior: auto !important; }
+    }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>2026 Recruitment Booth Event Picker</h1>
-    <p class="subtitle">Anchor Conference: <strong id="anchor-name"></strong> (2026 Forecasted Pool: <strong id="anchor-n"></strong> candidates)</p>
+    <header class="page-header">
+      <h1>2026 Recruitment Booth Event Picker</h1>
+      <div class="meta-row">
+        <span>Anchor: <strong id="anchor-name"></strong></span>
+        <span class="sep" aria-hidden="true"></span>
+        <span>2026 forecasted pool: <strong id="anchor-n"></strong> candidates</span>
+      </div>
+    </header>
 
     <div class="grid-3">
       <div class="card">
@@ -253,17 +393,17 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
       <div class="tier-banner">
         <strong>Tiered Booth Pricing Rule:</strong>
-        Tier 1 (<em>N &gt; 15,000</em>) = Flagship Mega-Venue |
-        Tier 2 (<em>5,000 &le; N &le; 15,000</em>) = Major Conference |
-        Tier 3 (<em>N &lt; 5,000</em>) = Niche / Regional Venue
+        <span class="tier-chip tier-1">Tier 1 &middot; N &gt; 15,000 &mdash; Flagship Mega-Venue</span>
+        <span class="tier-chip tier-2">Tier 2 &middot; 5,000&ndash;15,000 &mdash; Major Conference</span>
+        <span class="tier-chip tier-3">Tier 3 &middot; N &lt; 5,000 &mdash; Niche / Regional</span>
       </div>
 
       <div class="sim-box">
         <div class="sim-header">
-          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-            <span style="font-size: 1.25rem; font-weight: 700;" id="sim-title">-</span>
+          <div class="sim-title-wrap">
+            <span class="sim-title" id="sim-title">-</span>
             <span class="badge-tier" id="sim-tier">-</span>
-            <span style="color: var(--muted); font-size: 0.88rem;" id="sim-hist">-</span>
+            <span class="sim-hist" id="sim-hist">-</span>
           </div>
           <span class="badge" id="sim-badge">-</span>
         </div>
@@ -282,17 +422,21 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     <div class="grid-2">
       <div class="card">
         <h2>Top 10 Best Prospects (Highest EV)</h2>
-        <table>
-          <thead><tr><th>Conference</th><th>Tier</th><th>N (2026)</th><th>Overlap</th><th>N_new</th><th>EV (Rp)</th><th>Status</th></tr></thead>
-          <tbody id="top10-body"></tbody>
-        </table>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Conference</th><th>Tier</th><th>N (2026)</th><th>Overlap</th><th>N_new</th><th>EV (Rp)</th><th>Status</th></tr></thead>
+            <tbody id="top10-body"></tbody>
+          </table>
+        </div>
       </div>
       <div class="card">
         <h2>Bottom 10 Worst Prospects (Lowest EV)</h2>
-        <table>
-          <thead><tr><th>Conference</th><th>Tier</th><th>N (2026)</th><th>Overlap</th><th>N_new</th><th>EV (Rp)</th><th>Status</th></tr></thead>
-          <tbody id="bot10-body"></tbody>
-        </table>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Conference</th><th>Tier</th><th>N (2026)</th><th>Overlap</th><th>N_new</th><th>EV (Rp)</th><th>Status</th></tr></thead>
+            <tbody id="bot10-body"></tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>
@@ -395,8 +539,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
           <td>${fmtInt(r.N_B)}</td>
           <td>${fmtPct(r.overlap)}</td>
           <td>${fmtInt(r.nNew)}</td>
-          <td style="color:${r.go ? '#10b981' : '#ef4444'};font-weight:600;">${fmtRp(r.ev)}</td>
-          <td>${r.go ? 'GO' : 'SKIP'}</td>
+          <td style="color:${r.go ? '#0f7a58' : '#c2413a'};font-weight:600;">${fmtRp(r.ev)}</td>
+          <td><span class="status-pill ${r.go ? 'status-go' : 'status-skip'}">${r.go ? 'GO' : 'SKIP'}</span></td>
         `;
         tr.onclick = () => {
           document.getElementById("conf-select").value = r.conf_B;
@@ -412,14 +556,16 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       if (!r) return;
 
       document.getElementById("sim-title").textContent = `${PAYLOAD.anchor_name} 2026 -> ${r.conf_B} 2026`;
-      document.getElementById("sim-tier").textContent = r.tier.label;
+      const tierEl = document.getElementById("sim-tier");
+      tierEl.textContent = r.tier.label;
+      tierEl.className = "badge-tier tier-" + r.tier.short.charAt(1);
       document.getElementById("sim-hist").textContent = `(2023: ${fmtInt(r.N_2023)} | 2024: ${fmtInt(r.N_2024)} | 2025: ${fmtInt(r.N_2025)})`;
       const badge = document.getElementById("sim-badge");
       badge.textContent = r.go ? "GO (PROFITABLE)" : "SKIP (NET LOSS)";
       badge.className = "badge " + (r.go ? "badge-go" : "badge-skip");
 
       document.getElementById("sim-ev").textContent = fmtRp(r.ev);
-      document.getElementById("sim-ev").style.color = r.go ? "#10b981" : "#ef4444";
+      document.getElementById("sim-ev").style.color = r.go ? "#0f7a58" : "#c2413a";
       document.getElementById("sim-n").textContent = fmtInt(r.N_B);
       document.getElementById("sim-ov").textContent = `${fmtPct(r.overlap)} (${fmtInt(r.nEx)} repeat)`;
       document.getElementById("sim-nnew").textContent = `${fmtInt(r.nNew)} (${fmtPct(1 - r.overlap)} new)`;
