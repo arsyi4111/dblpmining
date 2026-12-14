@@ -20,6 +20,14 @@ RECENT_YEARS = [2023, 2024, 2025]
 MIN_SUPPORT = 0.001
 PORT = 8501
 
+# ==============================================================================
+# LOCKED PREVIOUS CAMPAIGN BASELINE (Determines fixed P_hire)
+# ==============================================================================
+ANCHOR_PROFIT = 1_500_000_000       # Rp 1,500,000,000
+ANCHOR_FIXED_COST = 900_000_000     # Rp 900,000,000 (Tier 1)
+ANCHOR_VAR_COST = 30_000            # Rp 30,000 / attendee (Rp 924,390,000 total at N=30,813)
+ANCHOR_HIRE_FEE = 300_000_000       # Rp 300,000,000 / hire
+
 
 def prompt_float(prompt_text: str, default: float) -> float:
     raw = input(f"{prompt_text} [default: {default:,.0f}]: ").strip().replace(",", "").replace("_", "")
@@ -81,7 +89,7 @@ def load_and_mine(csv_path: str):
         pair_cnt = pair_counts.get(pair_key, 0)
         overlap_map[item] = (pair_cnt / single_counts[item]) if pair_cnt >= min_count else 0.0
 
-    print("[3/4] Forecasting 2026 candidate headcounts (OLS trend with 3-yr floor guardrail)...")
+    print("[3/4] Forecasting candidate headcounts (OLS trend with 3-yr floor guardrail)...")
     exploded_yearly = tx_recent[["year", "items"]].explode("items")
     annual_counts = (
         exploded_yearly.groupby(["items", "year"])
@@ -91,13 +99,13 @@ def load_and_mine(csv_path: str):
 
     years_arr = np.array(RECENT_YEARS, dtype=float)
 
-    def forecast_2026(row):
+    def forecast_next(row):
         y = row.values.astype(float)
         slope, intercept = np.polyfit(years_arr, y, 1)
         pred = intercept + slope * 2026.0
         return int(round(max(pred, y.mean()))) if slope > 0 else int(round(y.mean()))
 
-    anchor_2026 = int(forecast_2026(annual_counts.loc[ANCHOR_CONFERENCE]))
+    anchor_n = int(forecast_next(annual_counts.loc[ANCHOR_CONFERENCE]))
 
     venues_data = []
     for conf in sorted(valid_items):
@@ -109,19 +117,19 @@ def load_and_mine(csv_path: str):
             "N_2023": int(row[2023]),
             "N_2024": int(row[2024]),
             "N_2025": int(row[2025]),
-            "N_B": int(forecast_2026(row)),
+            "N_B": int(forecast_next(row)),
             "overlap": round(float(overlap_map.get(conf, 0.0)), 6),
         })
 
     with open(cache_file, "w", encoding="utf-8") as f:
         json.dump(
-            {"anchor_name": ANCHOR_CONFERENCE, "anchor_n": anchor_2026, "venues": venues_data},
+            {"anchor_name": ANCHOR_CONFERENCE, "anchor_n": anchor_n, "venues": venues_data},
             f,
             indent=2,
         )
     print(f"Saved '{CACHE_PATH}' — subsequent runs will skip CSV parsing.")
 
-    return anchor_2026, venues_data
+    return anchor_n, venues_data
 
 
 HTML_TEMPLATE = """<!DOCTYPE html>
@@ -129,7 +137,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Next Conference Recruitment Event Simulator (2026)</title>
+  <title>2027 Campaign Investment Simulator</title>
   <style>
     :root {
       --bg: #d0dfff;
@@ -207,6 +215,21 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     }
     .kpi { font-size: clamp(1.5rem, 2.1vw, 1.9rem); font-weight: 700; letter-spacing: -0.01em; margin: 2px 0 6px; font-variant-numeric: tabular-nums; }
     .kpi-sub { font-size: 0.85rem; color: var(--muted); line-height: 1.55; }
+
+    .lock-banner {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
+      background: var(--surface-3);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 11px 14px; margin-bottom: 16px;
+      font-size: 0.82rem; color: var(--muted);
+    }
+    .lock-banner strong { color: var(--text); font-weight: 600; }
+    .lock-pill {
+      background: var(--accent-tint); color: var(--accent);
+      font-weight: 700; font-size: 0.72rem; padding: 3px 8px;
+      border-radius: 6px; letter-spacing: 0.04em; text-transform: uppercase;
+    }
 
     .control-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; margin-bottom: 16px; }
     .control-group { display: flex; flex-direction: column; gap: 7px; min-width: 175px; flex: 1 1 175px; }
@@ -302,56 +325,57 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     tbody tr:hover { background: #f7f5ff; }
     tbody tr:last-child td { border-bottom: none; }
     td:first-child strong { font-weight: 600; letter-spacing: -0.01em; }
-    .status-pill {
-      font-size: 0.74rem; font-weight: 700; letter-spacing: 0.04em;
-    }
+    .status-pill { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.04em; }
     .status-go { color: var(--go); }
     .status-skip { color: var(--skip); }
 
-    @media (max-width: 1080px) {
-      .grid-2 { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 1080px) { .grid-2 { grid-template-columns: 1fr; } }
     @media (max-width: 720px) {
       .grid-3 { grid-template-columns: 1fr; }
       .control-group { flex: 1 1 100%; min-width: 100%; }
       .metrics-grid { grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      * { transition: none !important; scroll-behavior: auto !important; }
     }
   </style>
 </head>
 <body>
   <div class="container">
     <header class="page-header">
-      <h1>2026 Recruitment Booth Event Picker</h1>
+      <h1>2027 Campaign Investment Simulator</h1>
       <div class="meta-row">
-        <span>Anchor: <strong id="anchor-name"></strong></span>
+        <span>Anchor Campaign: <strong id="anchor-name"></strong></span>
         <span class="sep" aria-hidden="true"></span>
-        <span>2026 forecasted pool: <strong id="anchor-n"></strong> candidates</span>
+        <span>Anchor Pool: <strong id="anchor-n"></strong> candidates</span>
       </div>
     </header>
 
     <div class="grid-3">
       <div class="card">
-        <h2>1. Calibrated Anchor Baseline</h2>
+        <h2>1. Fixed Anchor Baseline (Locked)</h2>
         <div class="kpi" id="kpi-phire">-</div>
         <div class="kpi-sub" id="kpi-rc">-</div>
       </div>
       <div class="card">
-        <h2>2. Gate 1: Overlap Ceiling</h2>
+        <h2>2. Gate 1: Next-Event Overlap Ceiling</h2>
         <div class="kpi" id="kpi-max-ov">-</div>
         <div class="kpi-sub" id="kpi-min-new">-</div>
       </div>
       <div class="card">
-        <h2>3. Gate 2: Tiered Min Crowd (0% Ov)</h2>
+        <h2>3. Gate 2: Next-Event Min Crowd (0% Ov)</h2>
         <div class="kpi" id="kpi-min-n">-</div>
         <div class="kpi-sub" id="kpi-go-count">-</div>
       </div>
     </div>
 
     <div class="card" style="margin-bottom: 24px;">
-      <h2>Interactive Next Conference Simulator</h2>
+      <h2>Next Conference Forecast Parameters (2027)</h2>
+
+      <div class="lock-banner">
+        <span class="lock-pill">Anchor Locked</span>
+        <span>Profit: <strong id="lock-profit">-</strong></span>
+        <span>Fixed Cost: <strong id="lock-fixed">-</strong></span>
+        <span>Var Cost: <strong id="lock-var">-</strong></span>
+        <span>Recruit Fee: <strong id="lock-fee">-</strong></span>
+      </div>
 
       <div class="control-row">
         <div class="control-group" style="min-width: 240px;">
@@ -359,22 +383,18 @@ HTML_TEMPLATE = """<!DOCTYPE html>
           <select id="conf-select"></select>
         </div>
         <div class="control-group">
-          <label for="inp-profit">Prev Campaign Profit (Rp)</label>
-          <input type="number" id="inp-profit" step="10000000" />
-        </div>
-        <div class="control-group">
-          <label for="inp-fee">Hire Fee (Rp / hire)</label>
+          <label for="inp-fee">Next Hire Fee (Rp / hire)</label>
           <input type="number" id="inp-fee" step="500000" />
         </div>
         <div class="control-group">
-          <label for="inp-var">Variable Cost (Rp / visitor)</label>
+          <label for="inp-var">Next Variable Cost (Rp / visitor)</label>
           <input type="number" id="inp-var" step="5000" />
         </div>
       </div>
 
       <div class="control-row">
         <div class="control-group">
-          <label for="inp-fixed-t1">Next Fixed Cost: Tier 1 (&gt;15k) (Rp)</label>
+          <label for="inp-fixed-t1">Next Fixed Cost: Tier 1 (>15k) (Rp)</label>
           <input type="number" id="inp-fixed-t1" step="50000000" />
         </div>
         <div class="control-group">
@@ -382,20 +402,16 @@ HTML_TEMPLATE = """<!DOCTYPE html>
           <input type="number" id="inp-fixed-t2" step="50000000" />
         </div>
         <div class="control-group">
-          <label for="inp-fixed-t3">Next Fixed Cost: Tier 3 (&lt;5k) (Rp)</label>
+          <label for="inp-fixed-t3">Next Fixed Cost: Tier 3 (<5k) (Rp)</label>
           <input type="number" id="inp-fixed-t3" step="10000000" />
-        </div>
-        <div class="control-group">
-          <label for="inp-fixed-anchor">Anchor Fixed Cost (Rp)</label>
-          <input type="number" id="inp-fixed-anchor" step="10000000" />
         </div>
       </div>
 
       <div class="tier-banner">
         <strong>Tiered Booth Pricing Rule:</strong>
-        <span class="tier-chip tier-1">Tier 1 &middot; N &gt; 15,000 &mdash; Flagship Mega-Venue</span>
-        <span class="tier-chip tier-2">Tier 2 &middot; 5,000&ndash;15,000 &mdash; Major Conference</span>
-        <span class="tier-chip tier-3">Tier 3 &middot; N &lt; 5,000 &mdash; Niche / Regional</span>
+        <span class="tier-chip tier-1">Tier 1 · N > 15,000 — Flagship Mega-Venue</span>
+        <span class="tier-chip tier-2">Tier 2 · 5,000–15,000 — Major Conference</span>
+        <span class="tier-chip tier-3">Tier 3 · N < 5,000 — Niche / Regional</span>
       </div>
 
       <div class="sim-box">
@@ -424,7 +440,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         <h2>Top 10 Best Prospects (Highest EV)</h2>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Conference</th><th>Tier</th><th>N (2026)</th><th>Overlap</th><th>N_new</th><th>EV (Rp)</th><th>Status</th></tr></thead>
+            <thead><tr><th>Conference</th><th>Tier</th><th>N</th><th>Overlap</th><th>N_new</th><th>EV (Rp)</th><th>Status</th></tr></thead>
             <tbody id="top10-body"></tbody>
           </table>
         </div>
@@ -433,7 +449,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         <h2>Bottom 10 Worst Prospects (Lowest EV)</h2>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Conference</th><th>Tier</th><th>N (2026)</th><th>Overlap</th><th>N_new</th><th>EV (Rp)</th><th>Status</th></tr></thead>
+            <thead><tr><th>Conference</th><th>Tier</th><th>N</th><th>Overlap</th><th>N_new</th><th>EV (Rp)</th><th>Status</th></tr></thead>
             <tbody id="bot10-body"></tbody>
           </table>
         </div>
@@ -447,15 +463,29 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     const fmtRp = (n) => "Rp " + Math.round(n).toLocaleString("en-US");
     const fmtPct = (x) => (x * 100).toFixed(2) + "%";
 
+    // Fixed Anchor Calibration (computed once, never affected by next-event inputs)
+    const ANCHOR = PAYLOAD.anchor_baseline;
+    const ANCHOR_VAR_TOTAL = PAYLOAD.anchor_n * ANCHOR.var_cost;
+    const FIXED_RC_A = (ANCHOR.profit + ANCHOR.fixed_cost + ANCHOR_VAR_TOTAL) / ANCHOR.hire_fee;
+    const FIXED_P_HIRE = FIXED_RC_A / PAYLOAD.anchor_n;
+
     document.getElementById("anchor-name").textContent = PAYLOAD.anchor_name;
     document.getElementById("anchor-n").textContent = fmtInt(PAYLOAD.anchor_n);
-    document.getElementById("inp-profit").value = PAYLOAD.defaults.prev_profit;
-    document.getElementById("inp-fee").value = PAYLOAD.defaults.fee_per_hire;
-    document.getElementById("inp-var").value = PAYLOAD.defaults.var_cost;
-    document.getElementById("inp-fixed-t1").value = PAYLOAD.defaults.fixed_t1;
-    document.getElementById("inp-fixed-t2").value = PAYLOAD.defaults.fixed_t2;
-    document.getElementById("inp-fixed-t3").value = PAYLOAD.defaults.fixed_t3;
-    document.getElementById("inp-fixed-anchor").value = PAYLOAD.defaults.fixed_anchor;
+
+    document.getElementById("kpi-phire").textContent = (FIXED_P_HIRE * 100).toFixed(4) + "% (P_hire)";
+    document.getElementById("kpi-rc").textContent =
+      `Fixed baseline: ${FIXED_RC_A.toFixed(2)} hires (${fmtRp(ANCHOR.profit)} profit, ${fmtRp(ANCHOR.fixed_cost)} fixed)`;
+
+    document.getElementById("lock-profit").textContent = fmtRp(ANCHOR.profit);
+    document.getElementById("lock-fixed").textContent = fmtRp(ANCHOR.fixed_cost);
+    document.getElementById("lock-var").textContent = `${fmtRp(ANCHOR.var_cost)}/head (${fmtRp(ANCHOR_VAR_TOTAL)})`;
+    document.getElementById("lock-fee").textContent = fmtRp(ANCHOR.hire_fee);
+
+    document.getElementById("inp-fee").value = PAYLOAD.next_defaults.fee_per_hire;
+    document.getElementById("inp-var").value = PAYLOAD.next_defaults.var_cost;
+    document.getElementById("inp-fixed-t1").value = PAYLOAD.next_defaults.fixed_t1;
+    document.getElementById("inp-fixed-t2").value = PAYLOAD.next_defaults.fixed_t2;
+    document.getElementById("inp-fixed-t3").value = PAYLOAD.next_defaults.fixed_t3;
 
     let rankedVenues = [];
 
@@ -465,23 +495,17 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       return { label: "Tier 3 (<5k)", short: "T3", fixed: t3 };
     }
 
-    function recalcAll() {
-      const prevProfit = Number(document.getElementById("inp-profit").value) || 0;
-      const fee = Number(document.getElementById("inp-fee").value) || 1;
-      const baseFee = PAYLOAD.defaults.fee_per_hire || 1;
-      const varCost = Number(document.getElementById("inp-var").value) || 0;
-
+    function recalcNextEvent() {
+      const nextFee = Number(document.getElementById("inp-fee").value) || 0;
+      const nextVarCost = Number(document.getElementById("inp-var").value) || 0;
       const fixedT1 = Number(document.getElementById("inp-fixed-t1").value) || 0;
       const fixedT2 = Number(document.getElementById("inp-fixed-t2").value) || 0;
       const fixedT3 = Number(document.getElementById("inp-fixed-t3").value) || 0;
-      const fixedAnchor = Number(document.getElementById("inp-fixed-anchor").value) || 0;
 
-      // Anchor calibration (uses baseFee so live fee input scales EV directly)
-      const rcA = (prevProfit + fixedAnchor + PAYLOAD.anchor_n * varCost) / fee;
-      const pHire = rcA / PAYLOAD.anchor_n;
-      const revPerNew = pHire * fee;
-      const marginZeroOv = revPerNew - varCost;
-      const maxOv = revPerNew > varCost ? (1 - varCost / revPerNew) : 0;
+      // Uses locked FIXED_P_HIRE; inputs only affect next-event forecast
+      const revPerNew = FIXED_P_HIRE * nextFee;
+      const marginZeroOv = revPerNew - nextVarCost;
+      const maxOv = revPerNew > nextVarCost ? (1 - nextVarCost / revPerNew) : 0;
 
       const minNT1 = marginZeroOv > 0 ? Math.ceil(fixedT1 / marginZeroOv) : Infinity;
       const minNT2 = marginZeroOv > 0 ? Math.ceil(fixedT2 / marginZeroOv) : Infinity;
@@ -491,8 +515,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         const tier = getTierInfo(v.N_B, fixedT1, fixedT2, fixedT3);
         const nEx = Math.round(v.N_B * v.overlap);
         const nNew = v.N_B - nEx;
-        const rev = nNew * pHire * fee;
-        const varTotal = v.N_B * varCost;
+        const rev = nNew * revPerNew;
+        const varTotal = v.N_B * nextVarCost;
         const cost = tier.fixed + varTotal;
         const ev = rev - cost;
         return { ...v, tier, nEx, nNew, rev, varTotal, cost, ev, go: ev > 0 };
@@ -500,9 +524,6 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
       const goCount = rankedVenues.filter((v) => v.go).length;
 
-      document.getElementById("kpi-phire").textContent = (pHire * 100).toFixed(3) + "% (P_hire)";
-      document.getElementById("kpi-rc").textContent =
-        `Recruited at ${PAYLOAD.anchor_name}: ${rcA.toFixed(1)} hires for ${fmtRp(prevProfit)} profit (Anchor Fixed: ${fmtRp(fixedAnchor)})`;
       document.getElementById("kpi-max-ov").textContent = fmtPct(maxOv);
       document.getElementById("kpi-min-new").textContent = `Min Net-New % required: ${fmtPct(1 - maxOv)}`;
       document.getElementById("kpi-min-n").textContent = isFinite(minNT2)
@@ -555,7 +576,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       const r = rankedVenues.find((v) => v.conf_B === chosen) || rankedVenues[0];
       if (!r) return;
 
-      document.getElementById("sim-title").textContent = `${PAYLOAD.anchor_name} 2026 -> ${r.conf_B} 2026`;
+      document.getElementById("sim-title").textContent = `${PAYLOAD.anchor_name} -> ${r.conf_B} (2027)`;
       const tierEl = document.getElementById("sim-tier");
       tierEl.textContent = r.tier.label;
       tierEl.className = "badge-tier tier-" + r.tier.short.charAt(1);
@@ -574,12 +595,12 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       document.getElementById("sim-cost").textContent = `${fmtRp(r.cost)} (Var: ${fmtRp(r.varTotal)})`;
     }
 
-    ["inp-profit", "inp-fee", "inp-var", "inp-fixed-t1", "inp-fixed-t2", "inp-fixed-t3", "inp-fixed-anchor"].forEach((id) => {
-      document.getElementById(id).addEventListener("input", recalcAll);
+    ["inp-fee", "inp-var", "inp-fixed-t1", "inp-fixed-t2", "inp-fixed-t3"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", recalcNextEvent);
     });
     document.getElementById("conf-select").addEventListener("change", renderSelected);
 
-    recalcAll();
+    recalcNextEvent();
   </script>
 </body>
 </html>
@@ -588,26 +609,30 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
 def main():
     print("=" * 68)
-    print("  RECRUITMENT BOOTH EVENT PICKER — TIERED FIXED COST SETUP")
+    print("  2027 CAMPAIGN INVESTMENT SIMULATOR (LOCKED ANCHOR BASELINE)")
     print("=" * 68)
-    prev_profit = prompt_float("Assumed Previous Campaign Profit (Rp)", 1_500_000_000)
-    fee_per_hire = prompt_float("Hire Fee per Recruited Candidate (Rp)", 300_000_000)
-    var_cost = prompt_float("Variable Booth Cost per Visitor (Rp)", 30_000)
-    fixed_anchor = prompt_float("Anchor (NeurIPS) Fixed Booth Cost (Rp)", 900_000_000)
-    fixed_t1 = prompt_float("Next Campaign Fixed Cost — Tier 1 (>15k attendees) (Rp)", 900_000_000)
-    fixed_t2 = prompt_float("Next Campaign Fixed Cost — Tier 2 (5k-15k attendees) (Rp)", 540_000_000)
-    fixed_t3 = prompt_float("Next Campaign Fixed Cost — Tier 3 (<5k attendees) (Rp)", 180_000_000)
+    print(f"  Locked Anchor ({ANCHOR_CONFERENCE}): Profit Rp {ANCHOR_PROFIT:,.0f} | Fixed Rp {ANCHOR_FIXED_COST:,.0f} | Var Rp {ANCHOR_VAR_COST:,.0f}/head | Fee Rp {ANCHOR_HIRE_FEE:,.0f}")
+    print("-" * 68)
+    next_fee = prompt_float("Next Event Hire Fee per Recruited Candidate (Rp)", 300_000_000)
+    next_var_cost = prompt_float("Next Event Variable Booth Cost per Visitor (Rp)", 30_000)
+    fixed_t1 = prompt_float("Next Event Fixed Cost — Tier 1 (>15k attendees) (Rp)", 900_000_000)
+    fixed_t2 = prompt_float("Next Event Fixed Cost — Tier 2 (5k-15k attendees) (Rp)", 540_000_000)
+    fixed_t3 = prompt_float("Next Event Fixed Cost — Tier 3 (<5k attendees) (Rp)", 180_000_000)
 
     anchor_n, venues_data = load_and_mine(CSV_PATH)
 
     payload = {
         "anchor_name": ANCHOR_CONFERENCE,
         "anchor_n": anchor_n,
-        "defaults": {
-            "prev_profit": prev_profit,
-            "fee_per_hire": fee_per_hire,
-            "var_cost": var_cost,
-            "fixed_anchor": fixed_anchor,
+        "anchor_baseline": {
+            "profit": ANCHOR_PROFIT,
+            "fixed_cost": ANCHOR_FIXED_COST,
+            "var_cost": ANCHOR_VAR_COST,
+            "hire_fee": ANCHOR_HIRE_FEE,
+        },
+        "next_defaults": {
+            "fee_per_hire": next_fee,
+            "var_cost": next_var_cost,
             "fixed_t1": fixed_t1,
             "fixed_t2": fixed_t2,
             "fixed_t3": fixed_t3,
