@@ -231,7 +231,35 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       border-radius: 6px; letter-spacing: 0.04em; text-transform: uppercase;
     }
 
-    .control-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; margin-bottom: 16px; }
+    .var-section {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .var-section-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text);
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .var-section-title span.tag {
+      font-size: 0.68rem;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-weight: 700;
+    }
+    .tag-target { background: var(--accent-tint); color: var(--accent); }
+    .tag-rev { background: var(--go-bg); color: var(--go); }
+    .tag-cost { background: var(--t1-bg); color: var(--t1); }
+
+    .control-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; }
     .control-group { display: flex; flex-direction: column; gap: 7px; min-width: 175px; flex: 1 1 175px; }
     label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
     select, input[type="number"] {
@@ -295,39 +323,70 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       font-size: 0.74rem; font-weight: 600;
     }
 
-    .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
     .metric-item {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
       padding: 12px 14px;
-      transition: border-color 0.15s ease;
     }
-    .metric-item:hover { border-color: var(--border-strong); }
-    .metrics-grid .metric-item:first-child {
+    /* Highlight the two final outcome cards (EV and ROI) at the end of Row 2 */
+    .metrics-grid .metric-item.outcome-ev {
       background: var(--accent-tint);
       border-color: #d3c7ff;
     }
-    .metric-label { font-size: 0.72rem; color: var(--muted); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
-    .metric-val { font-size: 1.1rem; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
-
-    .table-wrap { overflow-x: auto; margin: 0 -4px; padding: 0 4px; }
-    table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 0.86rem; font-variant-numeric: tabular-nums; }
-    th, td { padding: 10px; text-align: right; border-bottom: 1px solid var(--border); }
-    th:first-child, td:first-child { text-align: left; }
-    thead th {
-      position: sticky; top: 0; z-index: 1;
-      background: var(--surface-2); color: var(--muted);
-      font-weight: 700; font-size: 0.71rem; letter-spacing: 0.06em; text-transform: uppercase;
+    .metrics-grid .metric-item.outcome-roi {
+      background: var(--surface-3);
+      border-color: var(--border-strong);
     }
-    tbody tr { transition: background 0.12s ease; cursor: pointer; }
-    tbody tr:nth-child(even) { background: #fafbfe; }
-    tbody tr:hover { background: #f7f5ff; }
-    tbody tr:last-child td { border-bottom: none; }
-    td:first-child strong { font-weight: 600; letter-spacing: -0.01em; }
-    .status-pill { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.04em; }
-    .status-go { color: var(--go); }
-    .status-skip { color: var(--skip); }
+    .metric-label { font-size: 0.72rem; color: var(--muted); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+    .metric-val { font-size: 1.08rem; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .metric-sub { font-size: 0.78rem; color: var(--muted); margin-top: 3px; font-variant-numeric: tabular-nums; }
+    @media (max-width: 960px) { .metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 540px) { .metrics-grid { grid-template-columns: 1fr; } }
+
+    .table-wrap { overflow-x: auto; }
+      table {
+        width: 100%;
+        min-width: 520px;
+        border-collapse: collapse;
+        font-size: 0.83rem;
+        font-variant-numeric: tabular-nums;
+      }
+      th, td {
+        padding: 8px 8px;
+        text-align: right;
+        border-bottom: 1px solid var(--border);
+        white-space: nowrap;
+      }
+      th:first-child, td:first-child {
+        text-align: left;
+        white-space: normal;
+        max-width: 165px;
+      }
+      thead th {
+        position: sticky; top: 0; z-index: 1;
+        background: var(--surface-2); color: var(--muted);
+        font-weight: 700; font-size: 0.7rem; letter-spacing: 0.05em; text-transform: uppercase;
+      }
+      tbody tr { transition: background 0.12s ease; cursor: pointer; }
+      tbody tr:nth-child(even) { background: #fafbfe; }
+      tbody tr:hover { background: #f7f5ff; }
+      tbody tr:last-child td { border-bottom: none; }
+      .status-pill {
+        display: inline-block;
+        padding: 2px 7px;
+        border-radius: 5px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+      .status-go { background: var(--go-bg); color: var(--go); }
+      .status-skip { background: var(--skip-bg); color: var(--skip); }
 
     @media (max-width: 1080px) { .grid-2 { grid-template-columns: 1fr; } }
     @media (max-width: 720px) {
@@ -350,7 +409,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
     <div class="grid-3">
       <div class="card">
-        <h2>1. Fixed Anchor Baseline (Locked)</h2>
+        <h2>1. Previous Event Summary</h2>
         <div class="kpi" id="kpi-phire">-</div>
         <div class="kpi-sub" id="kpi-rc">-</div>
       </div>
@@ -360,7 +419,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         <div class="kpi-sub" id="kpi-min-new">-</div>
       </div>
       <div class="card">
-        <h2>3. Gate 2: Next-Event Min Crowd (0% Ov)</h2>
+        <h2>3. Gate 2: Next-Event Min Crowd (0% overlap)</h2>
         <div class="kpi" id="kpi-min-n">-</div>
         <div class="kpi-sub" id="kpi-go-count">-</div>
       </div>
@@ -377,41 +436,78 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         <span>Recruit Fee: <strong id="lock-fee">-</strong></span>
       </div>
 
-      <div class="control-row">
-        <div class="control-group" style="min-width: 240px;">
-          <label for="conf-select">Select Next Conference (B)</label>
-          <select id="conf-select"></select>
+      <!-- SELECT TARGET CONFERENCE -->
+      <div class="var-section">
+        <div class="var-section-title">
+          <span>Select Target Conference</span>
+          <span class="tag tag-target">Venue Selection</span>
         </div>
-        <div class="control-group">
-          <label for="inp-fee">Next Hire Fee (Rp / hire)</label>
-          <input type="number" id="inp-fee" step="500000" />
-        </div>
-        <div class="control-group">
-          <label for="inp-var">Next Variable Cost (Rp / visitor)</label>
-          <input type="number" id="inp-var" step="5000" />
+        <div class="control-row">
+          <div class="control-group">
+            <label for="conf-select">Select Target Conference</label>
+            <select id="conf-select"></select>
+          </div>
         </div>
       </div>
 
-      <div class="control-row">
-        <div class="control-group">
-          <label for="inp-fixed-t1">Next Fixed Cost: Tier 1 (>15k) (Rp)</label>
-          <input type="number" id="inp-fixed-t1" step="50000000" />
+      <!-- REVENUE VARIABLE -->
+      <div class="var-section">
+        <div class="var-section-title">
+          <span>Revenue Variable</span>
+          <span class="tag tag-rev">Pricing Strategy</span>
         </div>
-        <div class="control-group">
-          <label for="inp-fixed-t2">Next Fixed Cost: Tier 2 (5k–15k) (Rp)</label>
-          <input type="number" id="inp-fixed-t2" step="50000000" />
+        <div class="control-row">
+          <div class="control-group">
+            <label for="sel-fee">Hire Fee (Rp / Hire)</label>
+            <select id="sel-fee">
+              <option value="150000000">Rp 150,000,000</option>
+              <option value="200000000">Rp 200,000,000</option>
+              <option value="250000000">Rp 250,000,000</option>
+              <option value="300000000" selected>Rp 300,000,000 (Baseline)</option>
+              <option value="350000000">Rp 350,000,000</option>
+              <option value="400000000">Rp 400,000,000</option>
+              <option value="500000000">Rp 500,000,000</option>
+              <option value="custom">Custom Amount...</option>
+            </select>
+          </div>
+          <div class="control-group" id="custom-fee-wrap" style="display: none;">
+            <label for="inp-fee-custom">Custom Hire Fee (Rp / Hire)</label>
+            <input type="number" id="inp-fee-custom" step="10000000" value="300000000" />
+          </div>
         </div>
-        <div class="control-group">
-          <label for="inp-fixed-t3">Next Fixed Cost: Tier 3 (<5k) (Rp)</label>
-          <input type="number" id="inp-fixed-t3" step="10000000" />
+      </div>
+
+      <!-- COST VARIABLE -->
+      <div class="var-section">
+        <div class="var-section-title">
+          <span>Cost Variable</span>
+          <span class="tag tag-cost">Cost Simulation</span>
+        </div>
+        <div class="control-row">
+          <div class="control-group">
+            <label for="inp-var">Next Variable Cost (Rp / visitor)</label>
+            <input type="number" id="inp-var" step="5000" />
+          </div>
+          <div class="control-group">
+            <label for="inp-fixed-t1">Tier 1 (>15k) Sponsorship Cost (Rp)</label>
+            <input type="number" id="inp-fixed-t1" step="50000000" />
+          </div>
+          <div class="control-group">
+            <label for="inp-fixed-t2">Tier 2 (5k–15k) Sponsorship Cost (Rp)</label>
+            <input type="number" id="inp-fixed-t2" step="50000000" />
+          </div>
+          <div class="control-group">
+            <label for="inp-fixed-t3">Tier 3 (<5k) Sponsorship Cost (Rp)</label>
+            <input type="number" id="inp-fixed-t3" step="10000000" />
+          </div>
         </div>
       </div>
 
       <div class="tier-banner">
         <strong>Tiered Booth Pricing Rule:</strong>
-        <span class="tier-chip tier-1">Tier 1 · N > 15,000 — Flagship Mega-Venue</span>
-        <span class="tier-chip tier-2">Tier 2 · 5,000–15,000 — Major Conference</span>
-        <span class="tier-chip tier-3">Tier 3 · N < 5,000 — Niche / Regional</span>
+        <span class="tier-chip tier-1">Tier 1 · N > 15,000 - Flagship Conference</span>
+        <span class="tier-chip tier-2">Tier 2 · 5,000–15,000 - Major Conference</span>
+        <span class="tier-chip tier-3">Tier 3 · N < 5,000 - Niche / Regional</span>
       </div>
 
       <div class="sim-box">
@@ -424,13 +520,49 @@ HTML_TEMPLATE = """<!DOCTYPE html>
           <span class="badge" id="sim-badge">-</span>
         </div>
         <div class="metrics-grid">
-          <div class="metric-item"><div class="metric-label">Expected Value (EV)</div><div class="metric-val" id="sim-ev">-</div></div>
-          <div class="metric-item"><div class="metric-label">Forecasted Crowd (N)</div><div class="metric-val" id="sim-n">-</div></div>
-          <div class="metric-item"><div class="metric-label">Overlap w/ Anchor</div><div class="metric-val" id="sim-ov">-</div></div>
-          <div class="metric-item"><div class="metric-label">Net-New Pool (N_new)</div><div class="metric-val" id="sim-nnew">-</div></div>
-          <div class="metric-item"><div class="metric-label">Tier Fixed Booth Cost</div><div class="metric-val" id="sim-fixed">-</div></div>
-          <div class="metric-item"><div class="metric-label">Expected Revenue</div><div class="metric-val" id="sim-rev">-</div></div>
-          <div class="metric-item"><div class="metric-label">Total Booth Cost (Fixed + Var)</div><div class="metric-val" id="sim-cost">-</div></div>
+          <!-- Row 1: Talent Funnel -->
+          <div class="metric-item">
+            <div class="metric-label">1. Forecasted Crowd (N)</div>
+            <div class="metric-val" id="sim-n">-</div>
+            <div class="metric-sub" id="sim-tier-sub">-</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-label">2. Overlap w/ Anchor</div>
+            <div class="metric-val" id="sim-ov">-</div>
+            <div class="metric-sub" id="sim-ov-sub">-</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-label">3. Net-New Pool (N_new)</div>
+            <div class="metric-val" id="sim-nnew">-</div>
+            <div class="metric-sub" id="sim-nnew-sub">-</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-label">4. Expected Hires</div>
+            <div class="metric-val" id="sim-hires">-</div>
+            <div class="metric-sub" id="sim-hires-sub">-</div>
+          </div>
+
+          <!-- Row 2: P&L Equation (Revenue - Cost = EV -> ROI) -->
+          <div class="metric-item">
+            <div class="metric-label">5. Expected Revenue</div>
+            <div class="metric-val" id="sim-rev">-</div>
+            <div class="metric-sub" id="sim-rev-sub">-</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-label">6. Total Booth Cost</div>
+            <div class="metric-val" id="sim-cost">-</div>
+            <div class="metric-sub" id="sim-cost-sub">-</div>
+          </div>
+          <div class="metric-item outcome-ev">
+            <div class="metric-label">7. Expected Net Profit (EV)</div>
+            <div class="metric-val" id="sim-ev">-</div>
+            <div class="metric-sub">Revenue - Total Cost</div>
+          </div>
+          <div class="metric-item outcome-roi">
+            <div class="metric-label">8. Expected ROI</div>
+            <div class="metric-val" id="sim-roi">-</div>
+            <div class="metric-sub">Net Profit ÷ Total Cost</div>
+          </div>
         </div>
       </div>
     </div>
@@ -440,7 +572,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         <h2>Top 10 Best Prospects (Highest EV)</h2>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Conference</th><th>Tier</th><th>N</th><th>Overlap</th><th>N_new</th><th>EV (Rp)</th><th>Status</th></tr></thead>
+            <thead><tr><th>Conference</th><th>Tier</th><th>N</th><th>Overlap</th><th>N_new</th><th>EV (Rp)</th><th>ROI</th><th>Status</th></tr></thead>
             <tbody id="top10-body"></tbody>
           </table>
         </div>
@@ -449,7 +581,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         <h2>Bottom 10 Worst Prospects (Lowest EV)</h2>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Conference</th><th>Tier</th><th>N</th><th>Overlap</th><th>N_new</th><th>EV (Rp)</th><th>Status</th></tr></thead>
+            <thead><tr><th>Conference</th><th>Tier</th><th>N</th><th>Overlap</th><th>N_new</th><th>EV (Rp)</th><th>ROI</th><th>Status</th></tr></thead>
             <tbody id="bot10-body"></tbody>
           </table>
         </div>
@@ -460,7 +592,10 @@ HTML_TEMPLATE = """<!DOCTYPE html>
   <script>
     const PAYLOAD = __PAYLOAD_JSON__;
     const fmtInt = (n) => Math.round(n).toLocaleString("en-US");
-    const fmtRp = (n) => "Rp " + Math.round(n).toLocaleString("en-US");
+    const fmtRp = (n) => {
+      const rounded = Math.round(n);
+      return (rounded < 0 ? "-Rp " : "Rp ") + Math.abs(rounded).toLocaleString("en-US");
+    };
     const fmtPct = (x) => (x * 100).toFixed(2) + "%";
 
     // Fixed Anchor Calibration (computed once, never affected by next-event inputs)
@@ -472,16 +607,27 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     document.getElementById("anchor-name").textContent = PAYLOAD.anchor_name;
     document.getElementById("anchor-n").textContent = fmtInt(PAYLOAD.anchor_n);
 
-    document.getElementById("kpi-phire").textContent = (FIXED_P_HIRE * 100).toFixed(4) + "% (P_hire)";
+    document.getElementById("kpi-phire").textContent = (FIXED_P_HIRE * 100).toFixed(4) + "% Recruited Rate";
     document.getElementById("kpi-rc").textContent =
-      `Fixed baseline: ${FIXED_RC_A.toFixed(2)} hires (${fmtRp(ANCHOR.profit)} profit, ${fmtRp(ANCHOR.fixed_cost)} fixed)`;
+      `Fixed baseline: ${FIXED_RC_A.toFixed(2)} hires out of ${fmtInt(PAYLOAD.anchor_n)}`;
 
     document.getElementById("lock-profit").textContent = fmtRp(ANCHOR.profit);
     document.getElementById("lock-fixed").textContent = fmtRp(ANCHOR.fixed_cost);
     document.getElementById("lock-var").textContent = `${fmtRp(ANCHOR.var_cost)}/head (${fmtRp(ANCHOR_VAR_TOTAL)})`;
     document.getElementById("lock-fee").textContent = fmtRp(ANCHOR.hire_fee);
 
-    document.getElementById("inp-fee").value = PAYLOAD.next_defaults.fee_per_hire;
+    // Initialize Hire Fee dropdown & Cost inputs
+    const selFee = document.getElementById("sel-fee");
+    const inpFeeCustom = document.getElementById("inp-fee-custom");
+    const defaultFeeStr = String(Math.round(PAYLOAD.next_defaults.fee_per_hire));
+    if ([...selFee.options].some((o) => o.value === defaultFeeStr)) {
+      selFee.value = defaultFeeStr;
+    } else {
+      selFee.value = "custom";
+      inpFeeCustom.value = PAYLOAD.next_defaults.fee_per_hire;
+      document.getElementById("custom-fee-wrap").style.display = "flex";
+    }
+
     document.getElementById("inp-var").value = PAYLOAD.next_defaults.var_cost;
     document.getElementById("inp-fixed-t1").value = PAYLOAD.next_defaults.fixed_t1;
     document.getElementById("inp-fixed-t2").value = PAYLOAD.next_defaults.fixed_t2;
@@ -495,8 +641,15 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       return { label: "Tier 3 (<5k)", short: "T3", fixed: t3 };
     }
 
+    function getActiveHireFee() {
+      if (selFee.value === "custom") {
+        return Number(inpFeeCustom.value) || 0;
+      }
+      return Number(selFee.value) || 0;
+    }
+
     function recalcNextEvent() {
-      const nextFee = Number(document.getElementById("inp-fee").value) || 0;
+      const nextFee = getActiveHireFee();
       const nextVarCost = Number(document.getElementById("inp-var").value) || 0;
       const fixedT1 = Number(document.getElementById("inp-fixed-t1").value) || 0;
       const fixedT2 = Number(document.getElementById("inp-fixed-t2").value) || 0;
@@ -519,7 +672,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         const varTotal = v.N_B * nextVarCost;
         const cost = tier.fixed + varTotal;
         const ev = rev - cost;
-        return { ...v, tier, nEx, nNew, rev, varTotal, cost, ev, go: ev > 0 };
+        const roi = cost > 0 ? (ev / cost) * 100 : 0;
+        return { ...v, tier, nEx, nNew, rev, varTotal, cost, ev, roi, go: ev > 0 };
       }).sort((a, b) => b.ev - a.ev);
 
       const goCount = rankedVenues.filter((v) => v.go).length;
@@ -561,6 +715,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
           <td>${fmtPct(r.overlap)}</td>
           <td>${fmtInt(r.nNew)}</td>
           <td style="color:${r.go ? '#0f7a58' : '#c2413a'};font-weight:600;">${fmtRp(r.ev)}</td>
+          <td>${r.roi.toFixed(1)}%</td>
           <td><span class="status-pill ${r.go ? 'status-go' : 'status-skip'}">${r.go ? 'GO' : 'SKIP'}</span></td>
         `;
         tr.onclick = () => {
@@ -572,30 +727,57 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     }
 
     function renderSelected() {
-      const chosen = document.getElementById("conf-select").value;
-      const r = rankedVenues.find((v) => v.conf_B === chosen) || rankedVenues[0];
-      if (!r) return;
+        const chosen = document.getElementById("conf-select").value;
+        const r = rankedVenues.find((v) => v.conf_B === chosen) || rankedVenues[0];
+        if (!r) return;
 
-      document.getElementById("sim-title").textContent = `${PAYLOAD.anchor_name} -> ${r.conf_B} (2027)`;
-      const tierEl = document.getElementById("sim-tier");
-      tierEl.textContent = r.tier.label;
-      tierEl.className = "badge-tier tier-" + r.tier.short.charAt(1);
-      document.getElementById("sim-hist").textContent = `(2023: ${fmtInt(r.N_2023)} | 2024: ${fmtInt(r.N_2024)} | 2025: ${fmtInt(r.N_2025)})`;
-      const badge = document.getElementById("sim-badge");
-      badge.textContent = r.go ? "GO (PROFITABLE)" : "SKIP (NET LOSS)";
-      badge.className = "badge " + (r.go ? "badge-go" : "badge-skip");
+        const nextFee = getActiveHireFee();
+        const expHires = r.nNew * FIXED_P_HIRE;
 
-      document.getElementById("sim-ev").textContent = fmtRp(r.ev);
-      document.getElementById("sim-ev").style.color = r.go ? "#0f7a58" : "#c2413a";
-      document.getElementById("sim-n").textContent = fmtInt(r.N_B);
-      document.getElementById("sim-ov").textContent = `${fmtPct(r.overlap)} (${fmtInt(r.nEx)} repeat)`;
-      document.getElementById("sim-nnew").textContent = `${fmtInt(r.nNew)} (${fmtPct(1 - r.overlap)} new)`;
-      document.getElementById("sim-fixed").textContent = fmtRp(r.tier.fixed);
-      document.getElementById("sim-rev").textContent = fmtRp(r.rev);
-      document.getElementById("sim-cost").textContent = `${fmtRp(r.cost)} (Var: ${fmtRp(r.varTotal)})`;
-    }
+        document.getElementById("sim-title").textContent = `${PAYLOAD.anchor_name} -> ${r.conf_B} (2027)`;
+        const tierEl = document.getElementById("sim-tier");
+        tierEl.textContent = r.tier.label;
+        tierEl.className = "badge-tier tier-" + r.tier.short.charAt(1);
+        document.getElementById("sim-hist").textContent = `(2023: ${fmtInt(r.N_2023)} | 2024: ${fmtInt(r.N_2024)} | 2025: ${fmtInt(r.N_2025)})`;
+        const badge = document.getElementById("sim-badge");
+        badge.textContent = r.go ? "GO (PROFITABLE)" : "SKIP (NET LOSS)";
+        badge.className = "badge " + (r.go ? "badge-go" : "badge-skip");
 
-    ["inp-fee", "inp-var", "inp-fixed-t1", "inp-fixed-t2", "inp-fixed-t3"].forEach((id) => {
+        // Row 1: Talent Funnel
+        document.getElementById("sim-n").textContent = fmtInt(r.N_B);
+        document.getElementById("sim-tier-sub").textContent = r.tier.label;
+
+        document.getElementById("sim-ov").textContent = fmtPct(r.overlap);
+        document.getElementById("sim-ov-sub").textContent = `${fmtInt(r.nEx)} repeat authors`;
+
+        document.getElementById("sim-nnew").textContent = fmtInt(r.nNew);
+        document.getElementById("sim-nnew-sub").textContent = `${fmtPct(1 - r.overlap)} untapped pool`;
+
+        document.getElementById("sim-hires").textContent = expHires.toFixed(2) + " hires";
+        document.getElementById("sim-hires-sub").textContent = `@ ${(FIXED_P_HIRE * 100).toFixed(3)}% conv. rate`;
+
+        // Row 2: P&L Equation
+        document.getElementById("sim-rev").textContent = fmtRp(r.rev);
+        document.getElementById("sim-rev-sub").textContent = `${expHires.toFixed(2)} × ${fmtRp(nextFee)}`;
+
+        document.getElementById("sim-cost").textContent = fmtRp(r.cost);
+        document.getElementById("sim-cost-sub").textContent = `Fixed: ${fmtRp(r.tier.fixed)} | Var: ${fmtRp(r.varTotal)}`;
+
+        document.getElementById("sim-ev").textContent = fmtRp(r.ev);
+        document.getElementById("sim-ev").style.color = r.go ? "#0f7a58" : "#c2413a";
+
+        document.getElementById("sim-roi").textContent = r.roi.toFixed(2) + "%";
+        document.getElementById("sim-roi").style.color = r.go ? "#0f7a58" : "#c2413a";
+      }
+
+    selFee.addEventListener("change", () => {
+      document.getElementById("custom-fee-wrap").style.display =
+        selFee.value === "custom" ? "flex" : "none";
+      recalcNextEvent();
+    });
+    inpFeeCustom.addEventListener("input", recalcNextEvent);
+
+    ["inp-var", "inp-fixed-t1", "inp-fixed-t2", "inp-fixed-t3"].forEach((id) => {
       document.getElementById(id).addEventListener("input", recalcNextEvent);
     });
     document.getElementById("conf-select").addEventListener("change", renderSelected);
